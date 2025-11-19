@@ -1,36 +1,37 @@
 SELECT employee.id, employee.first_name, employee.last_name 
 FROM employee
-LEFT JOIN "team" 
-ON employee.id = team.employee_id 
-WHERE team.id IS NULL;
+LEFT JOIN team 
+ON employee.team_id = team.id
+WHERE team_id IS NULL
+;
 
 SELECT employee.id, employee.first_name, employee.last_name 
-FROM "employee" 
-LEFT JOIN "Leave" 
-ON employee.id = Leave.employee_id 
-WHERE Leave.id IS NULL;
+FROM employee 
+RIGHT JOIN leave 
+ON employee.id = leave.employee_id 
+WHERE leave.id IS NULL;
 
-SELECT Leave.id, Leave.start_date, Leave.end_date, employee.first_name,employee.last_name,team.name 
-INNER JOIN employee 
-ON Leave.employee_id = employee.id
-LEFT JOIN equipe
-INNER JOIN employee ON Leave.employee_id = employee.id
-ON employee.equipe_id = equie.id
-ORDER BY Leave.start_date DESC;
+SELECT leave.id, leave.start_date, leave.end_date, employee.first_name,employee.last_name,team.last_name
+FROM employee
+INNER JOIN leave
+ON leave.employee_id = employee.id
+LEFT JOIN team
+ON employee.team_id = team.id
+ORDER BY leave.start_date DESC;
 
 SELECT employee.contract_type, COUNT(employee.id)
 FROM employee
 GROUP BY employee.contract_type
 ORDER BY COUNT(employee.id) DESC;
 
-SELECT COUNT(Leave.id)
-FROM Leave
-WHERE CURRENT_DATE >= Leave.start_date
-AND CURRENT_DATE <= Leave.end_date;
+SELECT COUNT(leave.id)
+FROM leave
+WHERE CURRENT_DATE >= leave.start_date
+AND CURRENT_DATE <= leave.end_date;
 
-SELECT employee.id AS employee_id, employee.last_name, employee.first_name,team.name AS equipe_name
+SELECT employee.id , employee.last_name, employee.first_name,team.name
 FROM employee
-INNER JOIN Leave ON employee.id = Leave.employee_id -- Lier l'employé à son congé
-LEFT JOIN team ON employee.equipe_id = team.id    -- Lier l'employé à son équipe (LEFT JOIN car l'équipe est facultative)
-WHERE CURRENT_DATE >= Leave.start_date
-AND CURRENT_DATE <= Leave.end_date;
+INNER JOIN leave ON employee.id = leave.employee_id
+LEFT  JOIN team  ON employee.team_id = team.id
+WHERE CURRENT_DATE >= leave.start_date
+AND CURRENT_DATE <= leave.end_date;
